@@ -220,9 +220,11 @@ class UpdateCommand(Command):
 
                     diff_ids.append(f"sha256:{uncompressed_hash}")
 
+                    mediaType = image.get("media_type", "application/vnd.oci.image.layer.v1.tar+gzip")
+
                     manifest_layers.append(
                         {
-                            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+                            "mediaType": mediaType,
                             "digest": f"sha256:{blob_hash}",
                             "size": blob_size,
                         }
