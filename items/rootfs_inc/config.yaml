@@ -1,0 +1,17 @@
+schemaVersion: 2
+publisher:
+  author: Your Name
+  company: EPAM Systems
+items:
+  - identity:
+      id: 69cb5e3d-2c0b-4bdc-9eae-751d6f6c1093
+      codename: rootfs_inc
+      type: component
+    version: 1.0.0
+    images:
+      - source_folder: rootfs
+        os_info:
+          os: linux
+        media_type: application/vnd.aos.image.component.inc.tar+gzip
+    configuration:
+      runtimes: ["aos-vm-1.0.0-main-genericx86-64-rootfs"]
