@@ -130,7 +130,7 @@ class Messages:
             print("Unit config:")
 
             for item in unit_config:
-                print(f"\tversion: {item['version']}, state: {item['state']}")
+                print(f"\tversion: {item.get('version')}, state: {item['state']}")
 
         nodes = message_record["data"].get("nodes")
 
@@ -154,7 +154,10 @@ class Messages:
             print("Items:")
 
             for item in items:
-                print(f"\tid: {_get_id(item['item'])}, version: {item['version']}, state: {item['state']}")
+                print(
+                    f"\tid: {_get_id(item['item'])}, type: {item['item'].get('type')}, "
+                    f"version: {item['version']}, state: {item['state']}"
+                )
 
         instances = message_record["data"].get("instances")
 
@@ -166,9 +169,8 @@ class Messages:
                 subject_id = _get_id(item["subject"])
 
                 print(
-                    f"\titem: {item_id if item_id else item['item'].get('codename')},",
-                    f"subject: {subject_id if subject_id else item['subject'].get('codename')},",
-                    f"version: {item['version']}",
+                    f"\titem: {item_id}, type: {item['item'].get('type')}, ",
+                    f"subject: {subject_id}, version: {item['version']}",
                 )
 
                 for instance in item["instances"]:
