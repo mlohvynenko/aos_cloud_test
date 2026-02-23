@@ -54,6 +54,7 @@ class UpdateCommand(Command):
         items_processed = 0
         blobs_created = 0
         item_index_digests = {}  # Map item ID to index digest
+        item_versions = {}  # Map item ID to version from config.yaml
 
         for item_name in os.listdir(items_path):
             item_dir = os.path.join(items_path, item_name)
@@ -82,8 +83,15 @@ class UpdateCommand(Command):
             blobs_created += blobs_count
             items_processed += 1
 
-            # Store index digests by item IDs
+            # Store index digests and versions by item IDs
             item_index_digests.update(index_digests)
+
+            for item in item_config.get("items", []):
+                item_id = item.get("identity", {}).get("id")
+                version = item.get("version")
+
+                if item_id and version:
+                    item_versions[item_id] = version
 
             print("\nUpdate complete:")
             print(f"  Items processed: {items_processed}")
@@ -95,7 +103,7 @@ class UpdateCommand(Command):
         messages_path = config.get("messagesPath", "./messages")
 
         if os.path.exists(messages_path):
-            await self._update_messages(messages_path, item_index_digests)
+            await self._update_messages(messages_path, item_index_digests, item_versions)
 
         else:
             logging.warning("Messages path not found: %s", messages_path)
@@ -123,12 +131,18 @@ class UpdateCommand(Command):
 
         return sha256_hash.hexdigest()
 
-    async def _update_messages(self, messages_path: str, item_index_digests: Dict[str, str]):
-        """Update message files with index digests for matching items.
+    async def _update_messages(
+        self,
+        messages_path: str,
+        item_index_digests: Dict[str, str],
+        item_versions: Dict[str, str],
+    ):
+        """Update message files with index digests and versions for matching items.
 
         Args:
             messages_path: Path to messages directory
             item_index_digests: Map of item ID to index digest
+            item_versions: Map of item ID to version from config.yaml
         """
         if not item_index_digests:
             logging.info("No item index digests to update in messages")
@@ -152,7 +166,7 @@ class UpdateCommand(Command):
 
                 continue
 
-            # Update indexDigest for matching items
+            # Update indexDigest and version for matching items
             updated = False
 
             for item in message_data.get("items", []):
@@ -163,15 +177,31 @@ class UpdateCommand(Command):
                     old_digest = item.get("indexDigest")
                     new_digest = item_index_digests[item_id]
 
-                    item["indexDigest"] = new_digest
-                    updated = True
+                    if old_digest != new_digest:
+                        item["indexDigest"] = new_digest
+                        updated = True
 
-                    logging.info(
-                        "Update indexDigest for item %s: %s -> %s",
-                        item_id,
-                        old_digest,
-                        new_digest,
-                    )
+                        logging.info(
+                            "Update indexDigest for item %s: %s -> %s",
+                            item_id,
+                            old_digest,
+                            new_digest,
+                        )
+
+                if item_id in item_versions:
+                    old_version = item.get("version")
+                    new_version = item_versions[item_id]
+
+                    if old_version != new_version:
+                        item["version"] = new_version
+                        updated = True
+
+                        logging.info(
+                            "Update version for item %s: %s -> %s",
+                            item_id,
+                            old_version,
+                            new_version,
+                        )
 
             # Write updated message if changes were made
             if updated:
