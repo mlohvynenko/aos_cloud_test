@@ -1,0 +1,18 @@
+{
+    "messageType": "desiredStatus",
+    "unitConfig": {
+        "formatVersion": "1.0.0",
+        "version": "1.0.4",
+        "nodes": [
+            {
+                "nodeGroupSubject": {
+                    "codename": "aos-vm-main"
+                },
+                "priority": 100
+            }
+        ]
+    },
+    "items": [],
+    "instances": [],
+    "subjects": []
+}
