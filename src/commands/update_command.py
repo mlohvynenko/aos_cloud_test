@@ -394,6 +394,10 @@ class UpdateCommand(Command):
 
         item_config = {}
 
+        # Add offlineTTL if specified
+        if "offlineTTL" in configuration:
+            item_config["offlineTTL"] = configuration["offlineTTL"]
+
         # Add hostname if specified
         if "hostname" in configuration:
             item_config["hostname"] = configuration["hostname"]
